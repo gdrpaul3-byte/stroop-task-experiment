@@ -1,6 +1,8 @@
 /* ------------------------------
    Stroop Task Configuration
 ------------------------------ */
+const WEB_APP_URL = "여기에_URL_입력";
+
 const CONFIG = {
   timings: {
     fixationMs: 800,
@@ -38,6 +40,7 @@ const KO_TEXT = {
   pressOrPad: "\uC0C9\uC0C1\uC5D0 \uB9DE\uB294 \uD0A4\uB97C \uB204\uB974\uAC70\uB098 \uC544\uB798 \uD328\uB4DC\uB97C \uD130\uCE58\uD558\uC138\uC694.",
   noDataToSave: "\uC800\uC7A5\uD560 \uB370\uC774\uD130\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
   localModeOnly: "\uB85C\uCEEC \uBAA8\uB4DC\uC785\uB2C8\uB2E4. \uC790\uB3D9 \uC800\uC7A5\uC740 Apps Script \uC6F9\uC571\uC5D0\uC11C\uB9CC \uB3D9\uC791\uD569\uB2C8\uB2E4.",
+  webAppUrlMissing: "WEB_APP_URL\uC774 \uC124\uC815\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. Apps Script Web App URL\uC744 \uC785\uB825\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
   alreadySynced: "\uC774\uBBF8 Google Sheets\uC5D0 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
   syncing: "Google Sheets\uC5D0 \uC800\uC7A5 \uC911...",
   syncDone: "Google Sheets \uC800\uC7A5 \uC644\uB8CC",
@@ -200,42 +203,57 @@ function toPercentLabel(value) {
 }
 
 /* ------------------------------
-   Apps Script bridge
+   Web App sync bridge
 ------------------------------ */
-function hasAppsScriptTrialBridge() {
-  return Boolean(
-    window.google &&
-    google.script &&
-    google.script.run &&
-    typeof google.script.run.saveTrials === "function"
-  );
+function hasWebAppUrlConfigured() {
+  if (!WEB_APP_URL || WEB_APP_URL === "여기에_URL_입력") return false;
+
+  try {
+    new URL(WEB_APP_URL);
+    return true;
+  } catch (_error) {
+    return false;
+  }
 }
 
-function hasAppsScriptSummaryBridge() {
-  return Boolean(
-    window.google &&
-    google.script &&
-    google.script.run &&
-    typeof google.script.run.saveSummary === "function"
-  );
-}
-
-function saveRowsToGoogleSheet(rows) {
-  return new Promise((resolve, reject) => {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(reject)
-      .saveTrials(rows);
+async function postToWebApp(payload) {
+  const response = await fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify(payload)
   });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const rawText = await response.text();
+  if (!rawText) return {};
+
+  try {
+    return JSON.parse(rawText);
+  } catch (_error) {
+    return { rawText };
+  }
 }
 
-function saveSummaryToGoogleSheet(summaryRow) {
-  return new Promise((resolve, reject) => {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(reject)
-      .saveSummary(summaryRow);
-  });
+function getInsertedCount(result, fallback, candidateKeys) {
+  if (!result || typeof result !== "object") return fallback;
+
+  for (const key of candidateKeys) {
+    const value = Number(result[key]);
+    if (Number.isFinite(value) && value >= 0) {
+      return value;
+    }
+  }
+
+  return fallback;
+}
+
+function isSyncResultFailure(result) {
+  return Boolean(result && typeof result === "object" && result.success === false);
 }
 
 async function syncDataToGoogleSheet() {
@@ -244,11 +262,8 @@ async function syncDataToGoogleSheet() {
     return;
   }
 
-  const hasTrialBridge = hasAppsScriptTrialBridge();
-  const hasSummaryBridge = hasAppsScriptSummaryBridge();
-
-  if (!hasTrialBridge && !hasSummaryBridge) {
-    setSyncStatus(KO_TEXT.localModeOnly);
+  if (!hasWebAppUrlConfigured()) {
+    setSyncStatus(KO_TEXT.webAppUrlMissing, "error");
     return;
   }
 
@@ -267,26 +282,44 @@ async function syncDataToGoogleSheet() {
   let summaryError = false;
 
   try {
-    if (hasTrialBridge && !state.hasSavedToSheet) {
+    if (!state.hasSavedToSheet) {
       try {
-        const trialResult = await saveRowsToGoogleSheet(state.allRows);
+        const trialResult = await postToWebApp({
+          dataType: "trials",
+          participantId: state.participantId,
+          rows: state.allRows
+        });
+        if (isSyncResultFailure(trialResult)) {
+          throw new Error(trialResult.message || "Trial sync failed");
+        }
         state.hasSavedToSheet = true;
-        trialInserted = trialResult && Number(trialResult.insertedRows) >= 0
-          ? trialResult.insertedRows
-          : state.allRows.length;
+        trialInserted = getInsertedCount(trialResult, state.allRows.length, [
+          "insertedRows",
+          "trialInsertedRows",
+          "rowsInserted"
+        ]);
       } catch (_trialError) {
         state.hasSavedToSheet = false;
         trialError = true;
       }
     }
 
-    if (hasSummaryBridge && state.latestSummaryRow && !state.hasSavedSummaryToSheet) {
+    if (state.latestSummaryRow && !state.hasSavedSummaryToSheet) {
       try {
-        const summaryResult = await saveSummaryToGoogleSheet(state.latestSummaryRow);
+        const summaryResult = await postToWebApp({
+          dataType: "summary",
+          participantId: state.participantId,
+          row: state.latestSummaryRow
+        });
+        if (isSyncResultFailure(summaryResult)) {
+          throw new Error(summaryResult.message || "Summary sync failed");
+        }
         state.hasSavedSummaryToSheet = true;
-        summaryInserted = summaryResult && Number(summaryResult.insertedRows) >= 0
-          ? summaryResult.insertedRows
-          : 1;
+        summaryInserted = getInsertedCount(summaryResult, 1, [
+          "insertedRows",
+          "summaryInsertedRows",
+          "rowsInserted"
+        ]);
       } catch (_summaryError) {
         state.hasSavedSummaryToSheet = false;
         summaryError = true;

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stroop Task</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section id="screen-welcome" class="screen active">
+      <h1>Stroop Task</h1>
+      <p class="lead">
+        단어 뜻이 아니라 <strong>글자 색상</strong>에 반응하세요.
+      </p>
+
+      <div class="card">
+        <h2>참가자 정보</h2>
+        <label for="participant-id">Participant ID (선택)</label>
+        <input id="participant-id" type="text" placeholder="예: student-01">
+      </div>
+
+      <div class="card">
+        <h2>키 매핑</h2>
+        <ul class="mapping">
+          <li><kbd>R</kbd> = 빨강</li>
+          <li><kbd>B</kbd> = 파랑</li>
+          <li><kbd>G</kbd> = 초록</li>
+          <li><kbd>Y</kbd> = 노랑</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>진행 순서</h2>
+        <ol>
+          <li>연습 8회 (피드백 있음)</li>
+          <li>본 실험 40회 (피드백 없음)</li>
+          <li>결과 확인 + CSV + Google Sheets 저장</li>
+        </ol>
+      </div>
+
+      <button id="start-practice-btn" class="btn primary">연습 시작</button>
+    </section>
+
+    <section id="screen-task" class="screen">
+      <header class="task-header">
+        <h2 id="block-title">연습</h2>
+        <p id="progress-text">0 / 0</p>
+      </header>
+
+      <div id="stimulus-area" class="stimulus-area">
+        <div id="stimulus-text" class="stimulus-text">+</div>
+      </div>
+
+      <p id="status-text" class="status-text">준비하세요...</p>
+
+      <div class="card compact">
+        <p class="mapping-title">응답 키</p>
+        <ul class="mapping inline">
+          <li><kbd>R</kbd> 빨강</li>
+          <li><kbd>B</kbd> 파랑</li>
+          <li><kbd>G</kbd> 초록</li>
+          <li><kbd>Y</kbd> 노랑</li>
+        </ul>
+      </div>
+
+      <div class="card compact">
+        <p class="mapping-title">색깔 패드 (마우스 / 터치)</p>
+        <div class="color-pad">
+          <button type="button" class="pad-btn pad-red" data-key="r">빨강 <span>R</span></button>
+          <button type="button" class="pad-btn pad-blue" data-key="b">파랑 <span>B</span></button>
+          <button type="button" class="pad-btn pad-green" data-key="g">초록 <span>G</span></button>
+          <button type="button" class="pad-btn pad-yellow" data-key="y">노랑 <span>Y</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-practice-end" class="screen">
+      <h2>연습 완료</h2>
+      <p id="practice-summary" class="lead"></p>
+      <div class="button-row">
+        <button id="repeat-practice-btn" class="btn">연습 다시 하기</button>
+        <button id="start-main-btn" class="btn primary">본 실험 시작</button>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <h2>실험 종료</h2>
+      <p id="result-summary" class="lead"></p>
+      <div class="sync-row">
+        <p id="sync-status" class="sync-status"></p>
+        <button id="retry-sync-btn" class="btn">시트 저장 재시도</button>
+      </div>
+      <div id="condition-stats" class="card"></div>
+
+      <div class="chart-grid">
+        <div class="card chart-card">
+          <canvas id="rt-chart" aria-label="RT chart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <canvas id="accuracy-chart" aria-label="Accuracy chart"></canvas>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="download-csv-btn" class="btn primary">CSV 다운로드</button>
+        <button id="restart-btn" class="btn">처음으로</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

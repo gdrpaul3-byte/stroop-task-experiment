@@ -1,0 +1,292 @@
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --text: #1f2933;
+  --muted: #5f6c7b;
+  --border: #d9e2ec;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 40px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+}
+
+h1,
+h2 {
+  margin-top: 0;
+}
+
+.lead {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+}
+
+.card.compact {
+  margin-top: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 360px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.mapping {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+.mapping.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  list-style: none;
+  padding-left: 0;
+  margin: 8px 0 0;
+}
+
+kbd {
+  background: #e5edf5;
+  border: 1px solid #cfd8e3;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.95rem;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #f5f7fa;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+#progress-text {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stimulus-area {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-top: 12px;
+}
+
+.stimulus-text {
+  font-size: clamp(3rem, 9vw, 6.2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.status-text {
+  min-height: 28px;
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.status-text.correct {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.status-text.incorrect {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.mapping-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sync-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sync-status {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+
+.sync-status.pending {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.sync-status.success {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.sync-status.error {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.color-pad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pad-btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  min-height: 72px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pad-btn span {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.pad-btn:active {
+  transform: scale(0.98);
+}
+
+.pad-red {
+  background: #fecaca;
+}
+
+.pad-blue {
+  background: #bfdbfe;
+}
+
+.pad-green {
+  background: #bbf7d0;
+}
+
+.pad-yellow {
+  background: #fef08a;
+}
+
+.stats-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.chart-card {
+  padding: 12px;
+}
+
+.chart-card canvas {
+  width: 100%;
+  height: 280px;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 20px 14px 30px;
+  }
+
+  .stimulus-area {
+    min-height: 260px;
+  }
+
+  .color-pad {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
